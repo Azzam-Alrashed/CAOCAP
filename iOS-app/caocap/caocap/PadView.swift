@@ -10,6 +10,7 @@ import SwiftUI
 struct PadView: View {
     var body: some View {
         PaperCanvas()
+            .ignoresSafeArea()  // reach under the status bar and home indicator
     }
 }
 
