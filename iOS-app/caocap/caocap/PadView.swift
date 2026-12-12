@@ -9,7 +9,7 @@ import SwiftUI
 
 struct PadView: View {
     var body: some View {
-        Text("CAOCAP canvas: iPad")
+        PaperCanvas()
     }
 }
 
