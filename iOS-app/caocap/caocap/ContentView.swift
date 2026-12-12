@@ -7,15 +7,15 @@
 
 import SwiftUI
 
+// The one place we check the device type: it picks the device's role.
+// Everything inside PadView and PhoneView adapts to window size instead.
 struct ContentView: View {
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, CAOCAP!")
+        if UIDevice.current.userInterfaceIdiom == .pad {
+            PadView()
+        } else {
+            PhoneView()
         }
-        .padding()
     }
 }
 
