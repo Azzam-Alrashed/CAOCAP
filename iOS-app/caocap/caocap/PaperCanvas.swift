@@ -20,6 +20,13 @@ struct PaperCanvas: UIViewControllerRepresentable {
         let controller = PaperMarkupViewController(markup: markup, supportedFeatureSet: .latest)
         controller.zoomRange = 0.25...4
 
+        // The dots sit on PaperKit's background layer (contentView),
+        // and the coordinator moves them whenever the canvas scrolls or zooms.
+        let background = UIView(frame: markup.bounds)
+        background.addSubview(context.coordinator.dots)
+        controller.contentView = background
+        controller.delegate = context.coordinator
+
         // Apple's tool palette: pens, colors, eraser, lasso, undo.
         let toolPicker = PKToolPicker()
         toolPicker.addObserver(controller)  // the canvas hears which tool is picked
@@ -36,4 +43,23 @@ struct PaperCanvas: UIViewControllerRepresentable {
 
     /// Runs when SwiftUI's data changes. Nothing to pass along yet.
     func updateUIViewController(_ controller: PaperMarkupViewController, context: Context) {}
+
+    func makeCoordinator() -> Coordinator {
+        Coordinator()
+    }
+}
+
+extension PaperCanvas {
+
+    /// Hears from the canvas while it scrolls or zooms, and moves the dots along.
+    @MainActor
+    final class Coordinator: PaperMarkupViewController.Delegate {
+        let dots = DotGridView()
+
+        /// PaperKit calls this on every frame of a scroll or zoom.
+        func paperMarkupViewControllerDidChangeContentVisibleFrame(_ controller: PaperMarkupViewController) {
+            dots.follow(visibleFrame: controller.contentVisibleFrame,
+                        zoom: controller.scrollConfiguration.zoomScale)
+        }
+    }
 }
