@@ -2,7 +2,7 @@
 //  caocapApp.swift
 //  caocap
 //
-//  Created by Azzam Alrashed on 05/12/2026.
+//  Where the app starts.
 //
 
 import SwiftUI

@@ -28,7 +28,10 @@ extension PaperCanvas {
         private var isGrowing = false
 
         /// The visible area's size, and when it last changed. The size changes
-        /// only when you zoom (or turn the iPad), never when you just scroll.
+        /// when you zoom, turn the iPad or resize the window. At some zoom
+        /// levels PaperKit's numbers also flicker by a tiny rounding error
+        /// while you only scroll. The code below cannot tell that from a
+        /// zoom, so at those zoom levels growth waits until you stop.
         private var lastVisibleSize: CGSize = .zero
         private var lastSizeChange: CFTimeInterval = 0
 
@@ -38,7 +41,12 @@ extension PaperCanvas {
         /// A growth check waiting for the zoom to stand still.
         private var pendingGrowth: DispatchWorkItem?
 
-        /// PaperKit calls this on every frame of a scroll or zoom.
+        // MARK: - Following scroll and zoom
+
+        /// PaperKit calls this whenever the visible area may have changed:
+        /// scrolling, zooming, layout (first appearance, rotation, window
+        /// resize), and while we change the paper ourselves, which is why
+        /// `isGrowing` exists.
         func paperMarkupViewControllerDidChangeContentVisibleFrame(_ controller: PaperMarkupViewController) {
             let visibleSize = controller.contentVisibleFrame.size
             let now = CACurrentMediaTime()
@@ -52,15 +60,18 @@ extension PaperCanvas {
             } else if now - lastSizeChange >= settleTime {
                 growIfNeeded(controller)  // just scrolling: grow right away
             } else {
-                // Zooming, or bouncing back from a zoom: the animation controls
-                // the view's position and would undo our shift, so wait until
-                // it stands still. (PaperKit's zoomScale stays at its limit
-                // during the bounce, so we watch the visible size instead.)
+                // Zooming, bouncing back from a zoom, or a scroll where the size
+                // flickers: a zoom animation controls the view's position and
+                // would undo our shift, so wait until it stands still.
+                // (PaperKit's zoomScale stays at its limit during the bounce,
+                // so we watch the visible size instead.)
                 growWhenZoomSettles(controller)
             }
             dots.follow(visibleFrame: controller.contentVisibleFrame,
                         zoom: controller.scrollConfiguration.zoomScale)
         }
+
+        // MARK: - Where the board opens
 
         /// Opens the board right of center, with more room to the left and
         /// below, because Arabic writing moves leftward.
@@ -77,9 +88,14 @@ extension PaperCanvas {
                                                     height: visible.height)
         }
 
+        // MARK: - Growing the paper
+
         /// Keeps at least one screen of paper beyond what you see, on every side.
         /// The paper only grows, never shrinks.
         private func growIfNeeded(_ controller: PaperMarkupViewController) {
+            // `markup` is our own copy of the paper (PaperMarkup is a value, so
+            // reading it gives a copy; `var` lets us change that copy). We
+            // change the copy and hand it back below.
             guard !isGrowing, var markup = controller.markup else { return }
 
             // PaperKit measures the visible area from the paper's top-left
@@ -98,7 +114,7 @@ extension PaperCanvas {
             guard left + top + right + bottom > 0 else { return }
 
             isGrowing = true
-            defer { isGrowing = false }
+            defer { isGrowing = false }  // defer: runs when this function ends, however it ends
 
             // Make the paper bigger. Growing left or up moves its corner out.
             let old = markup.bounds
@@ -110,6 +126,9 @@ extension PaperCanvas {
 
             // The corner moved, so everything would jump right/down by the same
             // amount. Move the view along with it, and nothing seems to move.
+            // Known cost: if you were flinging toward the left or top edge, the
+            // fling stops here. PaperKit has no public way to shift the view
+            // without stopping it.
             if left > 0 || top > 0 {
                 controller.contentVisibleFrame = visible.offsetBy(dx: left, dy: top)
             }
@@ -120,6 +139,7 @@ extension PaperCanvas {
         /// frame cancels the waiting check and starts the wait again.
         private func growWhenZoomSettles(_ controller: PaperMarkupViewController) {
             pendingGrowth?.cancel()
+            // weak: if the canvas is gone when the wait ends, do nothing.
             let check = DispatchWorkItem { [weak self, weak controller] in
                 guard let self, let controller else { return }
                 self.growIfNeeded(controller)

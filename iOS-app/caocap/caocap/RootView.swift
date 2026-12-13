@@ -2,7 +2,8 @@
 //  RootView.swift
 //  caocap
 //
-//  Created by Azzam Alrashed on 05/12/2026.
+//  The first view. It picks the device's role: iPad shows the canvas,
+//  iPhone the chat.
 //
 
 import SwiftUI

@@ -36,7 +36,8 @@ struct PaperCanvas: UIViewControllerRepresentable {
         controller.pencilKitResponderState.toolPickerVisibility = .visible
 
         // The palette only shows for the active (first responder) view.
-        // Wait until the canvas is on screen, then make it active.
+        // The canvas is not on screen yet at this point, so ask one moment
+        // later, on the next turn of the main loop.
         DispatchQueue.main.async {
             controller.becomeFirstResponder()
         }
@@ -46,6 +47,8 @@ struct PaperCanvas: UIViewControllerRepresentable {
     /// Runs when SwiftUI's data changes. Nothing to pass along yet.
     func updateUIViewController(_ controller: PaperMarkupViewController, context: Context) {}
 
+    /// Makes the coordinator, the canvas's listener. It lives in
+    /// PaperCanvas+Coordinator.swift.
     func makeCoordinator() -> Coordinator {
         Coordinator()
     }
