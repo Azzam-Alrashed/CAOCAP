@@ -27,13 +27,19 @@ extension PaperCanvas {
         /// True while we change the paper ourselves, so we don't react to our own change.
         private var isGrowing = false
 
-        /// The visible area's size, and when it last changed. The size changes
-        /// when you zoom, turn the iPad or resize the window. At some zoom
-        /// levels PaperKit's numbers also flicker by a tiny rounding error
-        /// while you only scroll. The code below cannot tell that from a
-        /// zoom, so at those zoom levels growth waits until you stop.
+        /// The visible area's size at its last real change, and when that was.
+        /// The size changes when you zoom, turn the iPad or resize the window.
+        /// At most zoom levels PaperKit's numbers also flicker by a tiny
+        /// rounding error while you only scroll, so a change only counts when
+        /// it is bigger than `sizeTolerance`. Small changes add up until they
+        /// count.
         private var lastVisibleSize: CGSize = .zero
         private var lastSizeChange: CFTimeInterval = 0
+
+        /// The smallest size change that counts, in points. A real zoom or
+        /// rotation changes the size by far more; the rounding flicker by
+        /// far less (under a billionth of a point).
+        let sizeTolerance: CGFloat = 0.01
 
         /// How long the size must stay still before growing right away is safe.
         let settleTime: CFTimeInterval = 0.3
@@ -50,7 +56,11 @@ extension PaperCanvas {
         func paperMarkupViewControllerDidChangeContentVisibleFrame(_ controller: PaperMarkupViewController) {
             let visibleSize = controller.contentVisibleFrame.size
             let now = CACurrentMediaTime()
-            if visibleSize != lastVisibleSize {
+            // How far the size is from the last one we stored.
+            // abs: the distance, never negative.
+            let widthChange = abs(visibleSize.width - lastVisibleSize.width)
+            let heightChange = abs(visibleSize.height - lastVisibleSize.height)
+            if widthChange > sizeTolerance || heightChange > sizeTolerance {  // ||: or
                 lastVisibleSize = visibleSize
                 lastSizeChange = now
             }
@@ -60,9 +70,9 @@ extension PaperCanvas {
             } else if now - lastSizeChange >= settleTime {
                 growIfNeeded(controller)  // just scrolling: grow right away
             } else {
-                // Zooming, bouncing back from a zoom, or a scroll where the size
-                // flickers: a zoom animation controls the view's position and
-                // would undo our shift, so wait until it stands still.
+                // Zooming, or bouncing back from a zoom: the animation controls
+                // the view's position and would undo our shift, so wait until
+                // it stands still.
                 // (PaperKit's zoomScale stays at its limit during the bounce,
                 // so we watch the visible size instead.)
                 growWhenZoomSettles(controller)
