@@ -1,0 +1,16 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "CAOCAP chat: iPhone" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "دردشة CAOCAP: آيفون"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
