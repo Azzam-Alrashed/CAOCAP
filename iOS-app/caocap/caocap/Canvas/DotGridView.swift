@@ -49,23 +49,23 @@ final class DotGridView: UIView {
         // to keep the dot the same size on screen.
         let size = dotSize / zoom
 
+        // Choose the color once; every dot below is filled with it.
+        context.setFillColor(UIColor.systemGray3.withAlphaComponent(opacity).cgColor)
+
         // Walk the grid over the visible area. Positions are in canvas
         // points; subtracting frame.origin turns them into this view's own.
-        let dots = CGMutablePath()
         var x = (frame.minX / spacing).rounded(.down) * spacing
         while x <= frame.maxX {
             var y = (frame.minY / spacing).rounded(.down) * spacing
             while y <= frame.maxY {
-                dots.addEllipse(in: CGRect(x: x - frame.minX - size / 2,
-                                           y: y - frame.minY - size / 2,
-                                           width: size, height: size))
+                // Fill each dot right away. Building one big shape out of
+                // thousands of dots and filling it once is much slower to draw.
+                context.fillEllipse(in: CGRect(x: x - frame.minX - size / 2,
+                                               y: y - frame.minY - size / 2,
+                                               width: size, height: size))
                 y += spacing
             }
             x += spacing
         }
-
-        context.setFillColor(UIColor.systemGray3.withAlphaComponent(opacity).cgColor)
-        context.addPath(dots)
-        context.fillPath()
     }
 }
