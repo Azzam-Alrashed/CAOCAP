@@ -123,6 +123,16 @@ extension PaperCanvas {
             let bottom = growth(for: wanted.maxY - paper.maxY)
             guard left + top + right + bottom > 0 else { return }
 
+            // Never grow in the middle of a pinch. While two fingers are down,
+            // or while the zoom springs back from its limit, the scroll view
+            // inside PaperKit remembers the paper point under your fingers.
+            // Changing the paper then makes the canvas jump. So wait, and
+            // check again a moment later.
+            if isPinching(controller) {
+                growWhenZoomSettles(controller)
+                return
+            }
+
             isGrowing = true
             defer { isGrowing = false }  // defer: runs when this function ends, however it ends
 
@@ -146,7 +156,8 @@ extension PaperCanvas {
         }
 
         /// Checks for growth once nothing has moved for a moment. Every new
-        /// frame cancels the waiting check and starts the wait again.
+        /// frame cancels the waiting check and starts the wait again. A pinch
+        /// that is still going when the wait ends starts it again too.
         private func growWhenZoomSettles(_ controller: PaperMarkupViewController) {
             pendingGrowth?.cancel()
             // weak: if the canvas is gone when the wait ends, do nothing.
@@ -156,6 +167,19 @@ extension PaperCanvas {
             }
             pendingGrowth = check
             DispatchQueue.main.asyncAfter(deadline: .now() + settleTime, execute: check)
+        }
+
+        /// True while two fingers are zooming the canvas (even if they hold
+        /// still), and while the zoom springs back after going past its limit.
+        /// PaperKit does not tell us this itself, so we ask the scroll view it
+        /// keeps inside its view. We look it up fresh each time, because
+        /// PaperKit can replace it. If it is ever missing, the answer is
+        /// false and the paper grows as before.
+        private func isPinching(_ controller: PaperMarkupViewController) -> Bool {
+            // compactMap + first: the first subview that is a scroll view, if any.
+            let scrollViews = controller.view.subviews.compactMap { $0 as? UIScrollView }
+            guard let scrollView = scrollViews.first else { return false }
+            return scrollView.isZooming || scrollView.isZoomBouncing
         }
 
         /// How many points of paper to add for a shortfall: rounded up to whole
