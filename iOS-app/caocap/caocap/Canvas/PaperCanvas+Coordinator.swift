@@ -22,7 +22,7 @@ extension PaperCanvas {
         let growthStep: CGFloat = 2_400
 
         /// Whether the view has been moved to its starting spot yet.
-        private var placedStartView = false
+        private var hasPlacedStartView = false
 
         /// True while we change the paper ourselves, so we don't react to our own change.
         private var isGrowing = false
@@ -55,7 +55,7 @@ extension PaperCanvas {
                 lastSizeChange = now
             }
 
-            if !placedStartView {
+            if !hasPlacedStartView {
                 placeStartView(controller)
             } else if now - lastSizeChange >= settleTime {
                 growIfNeeded(controller)  // just scrolling: grow right away
@@ -78,7 +78,7 @@ extension PaperCanvas {
         private func placeStartView(_ controller: PaperMarkupViewController) {
             let visible = controller.contentVisibleFrame
             guard let paper = controller.markup?.bounds.size, visible.width > 0 else { return }
-            placedStartView = true
+            hasPlacedStartView = true
 
             let spareWidth = paper.width - visible.width
             let spareHeight = paper.height - visible.height
@@ -107,10 +107,10 @@ extension PaperCanvas {
             let wanted = visible.insetBy(dx: -visible.width, dy: -visible.height)
 
             // How much paper each side is missing, rounded up to whole steps.
-            let left = steps(for: paper.minX - wanted.minX)
-            let top = steps(for: paper.minY - wanted.minY)
-            let right = steps(for: wanted.maxX - paper.maxX)
-            let bottom = steps(for: wanted.maxY - paper.maxY)
+            let left = growth(for: paper.minX - wanted.minX)
+            let top = growth(for: paper.minY - wanted.minY)
+            let right = growth(for: wanted.maxX - paper.maxX)
+            let bottom = growth(for: wanted.maxY - paper.maxY)
             guard left + top + right + bottom > 0 else { return }
 
             isGrowing = true
@@ -148,8 +148,9 @@ extension PaperCanvas {
             DispatchQueue.main.asyncAfter(deadline: .now() + settleTime, execute: check)
         }
 
-        /// Turns a shortfall into whole growth steps (0 if nothing is missing).
-        private func steps(for shortfall: CGFloat) -> CGFloat {
+        /// How many points of paper to add for a shortfall: rounded up to whole
+        /// growth steps (0 if nothing is missing).
+        private func growth(for shortfall: CGFloat) -> CGFloat {
             shortfall > 0 ? (shortfall / growthStep).rounded(.up) * growthStep : 0
         }
     }
