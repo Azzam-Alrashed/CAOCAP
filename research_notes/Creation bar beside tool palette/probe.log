@@ -1,0 +1,55 @@
+[CB selectedToolItemDidChange com.apple.ink.pen] cb#1 obscured=NULL visible=false view=(0,0 834x1210) safe=0.0,0.0,0.0,0.0 h=R LTR | W:UIWindow
+START mode=paper args=[]
+[CB visibilityDidChange] cb#2 obscured=NULL visible=true view=(0,0 834x1210) safe=32.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(-417,-605 834x1210) PKDrawingPaletteView(-329,605 658x108)
+becomeFirstResponder isFirst=true
+[poll] cb#2 obscured=NULL visible=true view=(0,0 834x1210) safe=32.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 834x1210) PKDrawingPaletteView(88,1082 658x108)
+[poll] cb#2 obscured=NULL visible=true view=(0,0 834x1210) safe=32.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 834x1210) PKDrawingPaletteView(-289,546 658x107)
+[poll] cb#2 obscured=NULL visible=true view=(0,0 834x1210) safe=32.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 834x1210) PKDrawingPaletteView(-14,546 107x107)
+[poll] cb#2 obscured=NULL visible=true view=(0,0 834x1210) safe=32.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 834x1210) PKDrawingPaletteView(20,552 108x107)
+[poll] cb#2 obscured=NULL visible=true view=(0,0 834x1210) safe=32.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 834x1210) PKDrawingPaletteView(20,288 108x635)
+[poll] cb#2 obscured=NULL visible=true view=(0,0 834x1210) safe=32.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 834x1210) PKDrawingPaletteView(196,346 107x107)
+[poll] cb#2 obscured=NULL visible=true view=(0,0 834x1210) safe=32.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 834x1210) PKDrawingPaletteView(346,96 107x107)
+[poll] cb#2 obscured=NULL visible=true view=(0,0 834x1210) safe=32.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 834x1210) PKDrawingPaletteView(364,6 107x107)
+[poll] cb#2 obscured=NULL visible=true view=(0,0 834x1210) safe=32.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 834x1210) PKDrawingPaletteView(88,6 658x107)
+[poll] cb#2 obscured=NULL visible=true view=(0,0 834x1210) safe=32.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 834x1210) PKDrawingPaletteView(88,-4 658x107)
+[poll] cb#2 obscured=NULL visible=true view=(0,0 834x1210) safe=32.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 834x1210) PKDrawingPaletteView(88,20 658x108)
+[poll] cb#2 obscured=NULL visible=true view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(40,20 634x104)
+=== RELAUNCH
+[CB selectedToolItemDidChange com.apple.ink.pen] cb#1 obscured=NULL visible=false view=(0,0 714x1044) safe=0.0,0.0,0.0,0.0 h=R LTR | W:UIWindow
+START mode=paper args=[]
+[CB visibilityDidChange] cb#2 obscured=NULL visible=true view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(40,-104 634x104)
+becomeFirstResponder isFirst=true
+[poll] cb#2 obscured=NULL visible=true view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(40,20 634x104)
+[poll] cb#2 obscured=NULL visible=true view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(328,232 103x103)
+[poll] cb#2 obscured=NULL visible=true view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(568,482 103x103)
+[poll] cb#2 obscured=NULL visible=true view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(628,482 103x103)
+[poll] cb#2 obscured=NULL visible=true view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(628,227 103x612)
+[poll] cb#2 obscured=NULL visible=true view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(590,216 104x612)
+[poll] cb#2 obscured=NULL visible=true view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(616,416 104x612)
+[poll] cb#2 obscured=NULL visible=true view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(618,932 103x103)
+[poll] cb#2 obscured=NULL visible=true view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(634,962 103x103)
+[poll] cb#2 obscured=NULL visible=true view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(626,956 68x68)
+[poll] cb#2 obscured=NULL visible=true view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(610,940 104x104)
+[poll] cb#2 obscured=NULL visible=true view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(590,470 104x104)
+[poll] cb#2 obscured=NULL visible=true view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R LTR | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(590,216 104x612)
+=== RUN custom+ar+hidetest
+[CB selectedToolItemDidChange com.apple.ink.pen] cb#1 obscured=NULL visible=false view=(0,0 714x1044) safe=0.0,0.0,0.0,0.0 h=R RTL | W:UIWindow
+START mode=paper args=["-custom", "-hidetest", "-AppleLanguages", "(ar)"]
+toolItems=["com.apple.ink.pen", "com.apple.ink.monoline", "com.apple.ink.marker", "com.apple.tool.eraser", "com.apple.tool.lasso", "com.apple.tool.ruler", "com.apple.ink.pencil", "com.apple.ink.crayon", "com.apple.ink.fountainpen", "com.apple.ink.reedcalligraphy", "com.apple.ink.watercolor", "dev.probe.node"] autosave=PKPaletteNamedDefaults
+[CB visibilityDidChange] cb#2 obscured=NULL visible=true view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R RTL | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(714,216 104x612)
+becomeFirstResponder isFirst=true
+[poll] cb#2 obscured=NULL visible=true view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R RTL | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(590,188 104x666)
+[poll] cb#2 obscured=NULL visible=true view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R RTL | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(597,208 97x626)
+SET hidden
+[CB visibilityDidChange] cb#3 obscured=NULL visible=false view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R RTL | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(597,208 97x626)
+[poll] cb#3 obscured=NULL visible=false view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R RTL | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(714,208 97x626)
+SET visible
+[CB visibilityDidChange] cb#4 obscured=NULL visible=true view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R RTL | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(714,208 97x626)
+[poll] cb#4 obscured=NULL visible=true view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R RTL | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(597,208 97x626)
+SET inactive
+[CB visibilityDidChange] cb#5 obscured=NULL visible=false view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R RTL | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(597,208 97x626)
+[poll] cb#5 obscured=NULL visible=false view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R RTL | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(714,208 97x626)
+SET visible
+[CB visibilityDidChange] cb#6 obscured=NULL visible=true view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R RTL | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(714,208 97x626)
+[poll] cb#6 obscured=NULL visible=true view=(0,0 714x1044) safe=10.0,0.0,20.0,0.0 h=R RTL | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 714x1044) PKDrawingPaletteView(597,208 97x626)
+[CB framesObscuredDidChange] cb#7 obscured=(20,923 335x100) visible=true view=(0,0 375x1043) safe=10.0,0.0,20.0,0.0 h=C RTL | W:UIWindow W:UITextEffectsWindow PKPaletteHostView(0,0 375x1043) PKDrawingPaletteView(20,923 335x100)
