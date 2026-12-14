@@ -47,6 +47,9 @@ extension PaperCanvas {
         /// A growth check waiting for the zoom to stand still.
         private var pendingGrowth: DispatchWorkItem?
 
+        /// The Note button in the palette (NoteTool.swift).
+        let noteTool = NoteTool()
+
         // MARK: Saving (the work is in PaperCanvas+Saving.swift)
 
         /// Saves and loads the board's files.

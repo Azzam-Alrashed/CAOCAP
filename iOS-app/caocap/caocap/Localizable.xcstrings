@@ -10,6 +10,16 @@
           }
         }
       }
+    },
+    "Note" : {
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ملاحظة"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

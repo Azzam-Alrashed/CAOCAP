@@ -34,9 +34,11 @@ struct PaperCanvas: UIViewControllerRepresentable {
         controller.delegate = coordinator
         coordinator.startSaving(controller)
 
-        // Apple's tool palette: pens, colors, eraser, lasso, undo.
-        let toolPicker = PKToolPicker()
+        // Apple's tool palette: our Note button, then Apple's pens, colors,
+        // eraser, lasso and undo.
+        let toolPicker = PKToolPicker(toolItems: [coordinator.noteTool.item] + PKToolPicker.defaultToolItems)
         toolPicker.addObserver(controller)  // the canvas hears which tool is picked
+        coordinator.noteTool.start(controller: controller, toolPicker: toolPicker)
         controller.pencilKitResponderState.activeToolPicker = toolPicker
         controller.pencilKitResponderState.toolPickerVisibility = .visible
 
@@ -56,6 +58,7 @@ struct PaperCanvas: UIViewControllerRepresentable {
     /// last second of drawing is never lost.
     static func dismantleUIViewController(_ controller: PaperMarkupViewController, coordinator: Coordinator) {
         coordinator.saveNow()
+        coordinator.noteTool.stop()
     }
 
     /// Makes the coordinator, the canvas's listener. It lives in
