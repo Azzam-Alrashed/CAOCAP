@@ -47,6 +47,13 @@ final class NoteTool: NSObject, PKToolPickerObserver {
     /// Buttons we have already taken over, so we don't do it twice.
     private var caught = Set<ObjectIdentifier>()
 
+    /// When the button started, to ignore the palette's own picks while
+    /// it sets itself up.
+    private var startedAt: CFTimeInterval = 0
+
+    /// How long after starting the palette may still pick tools on its own.
+    private let settleTime: CFTimeInterval = 1
+
     /// PaperKit's insert menu: only passed along when asking PaperKit to
     /// add the note, never shown.
     private lazy var editMenu = MarkupEditViewController(supportedFeatureSet: .latest)
@@ -56,6 +63,7 @@ final class NoteTool: NSObject, PKToolPickerObserver {
     func start(controller: PaperMarkupViewController, toolPicker: PKToolPicker) {
         self.controller = controller
         self.toolPicker = toolPicker
+        startedAt = CACurrentMediaTime()
         toolPicker.addObserver(self)
 
         // The palette remembers the last pick between launches. Never start
@@ -115,8 +123,14 @@ final class NoteTool: NSObject, PKToolPickerObserver {
 
     // MARK: - Safety net
 
-    /// If our button gets picked anyway (the workaround missed it), hand the
-    /// pick straight back to the pen and still add the note.
+    /// If our button gets picked, hand the pick straight back to the pen.
+    ///
+    /// The palette also picks tools on its own: right after launch it can
+    /// switch to our button by itself (seen on the iPad when the last tool
+    /// was the lasso). That must not add a note. So the note is only added
+    /// here when it can only have been a real tap that the workaround
+    /// missed: our tap catcher hasn't caught the button, and the palette
+    /// has had time to settle.
     func toolPickerSelectedToolItemDidChange(_ toolPicker: PKToolPicker) {
         let picked = toolPicker.selectedToolItemIdentifier
         guard picked == item.identifier else {
@@ -124,7 +138,11 @@ final class NoteTool: NSObject, PKToolPickerObserver {
             return
         }
         if let pen = lastPenID { toolPicker.selectedToolItemIdentifier = pen }
-        addNote()
+
+        let settled = CACurrentMediaTime() - startedAt > settleTime
+        if caught.isEmpty && settled {
+            addNote()
+        }
     }
 
     // MARK: - Adding the note
