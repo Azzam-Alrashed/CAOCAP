@@ -14,20 +14,25 @@ struct PaperCanvas: UIViewControllerRepresentable {
 
     /// Runs once, when the canvas first appears.
     func makeUIViewController(context: Context) -> PaperMarkupViewController {
-        // The paper starts big (about 14 screens across) and grows when you
+        // Open the saved board. On first launch there is none, so start a
+        // new paper: big (about 14 screens across), and it grows when you
         // get near an edge, so it feels endless. 14,400 = 600 dots of 24 pt.
-        let markup = PaperMarkup(bounds: CGRect(x: 0, y: 0, width: 14_400, height: 14_400))
+        let coordinator = context.coordinator
+        let markup = coordinator.store.loadBoard()
+            ?? PaperMarkup(bounds: CGRect(x: 0, y: 0, width: 14_400, height: 14_400))
 
         let controller = PaperMarkupViewController(markup: markup, supportedFeatureSet: .latest)
         controller.zoomRange = 0.25...4
 
         // The dots sit on PaperKit's background layer (contentView),
         // and the coordinator moves them whenever the canvas scrolls or zooms.
-        let coordinator = context.coordinator
-        coordinator.background.frame = markup.bounds
+        // Only the size: a saved board that grew left or up has a corner
+        // below zero, but the dots are always placed from (0, 0).
+        coordinator.background.frame = CGRect(origin: .zero, size: markup.bounds.size)
         coordinator.background.addSubview(coordinator.dots)
         controller.contentView = coordinator.background
         controller.delegate = coordinator
+        coordinator.startSaving(controller)
 
         // Apple's tool palette: pens, colors, eraser, lasso, undo.
         let toolPicker = PKToolPicker()
@@ -46,6 +51,12 @@ struct PaperCanvas: UIViewControllerRepresentable {
 
     /// Runs when SwiftUI's data changes. Nothing to pass along yet.
     func updateUIViewController(_ controller: PaperMarkupViewController, context: Context) {}
+
+    /// Runs when the canvas goes away. Save what is still waiting, so the
+    /// last second of drawing is never lost.
+    static func dismantleUIViewController(_ controller: PaperMarkupViewController, coordinator: Coordinator) {
+        coordinator.saveNow()
+    }
 
     /// Makes the coordinator, the canvas's listener. It lives in
     /// PaperCanvas+Coordinator.swift.

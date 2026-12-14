@@ -22,7 +22,7 @@ extension PaperCanvas {
         let growthStep: CGFloat = 2_400
 
         /// Whether the view has been moved to its starting spot yet.
-        private var hasPlacedStartView = false
+        var hasPlacedStartView = false
 
         /// True while we change the paper ourselves, so we don't react to our own change.
         private var isGrowing = false
@@ -47,6 +47,28 @@ extension PaperCanvas {
         /// A growth check waiting for the zoom to stand still.
         private var pendingGrowth: DispatchWorkItem?
 
+        // MARK: Saving (the work is in PaperCanvas+Saving.swift)
+
+        /// Saves and loads the board's files.
+        let store = BoardStore()
+
+        /// Where you were looking last time, or nil on first launch.
+        /// Read once, when the board opens.
+        lazy var savedView = store.loadView()
+
+        /// The canvas being saved. weak: the coordinator must not keep the
+        /// canvas alive on its own.
+        weak var savingController: PaperMarkupViewController?
+
+        /// True when the drawings changed since the last save.
+        var boardChanged = false
+
+        /// A save waiting for things to stay still for a moment.
+        var pendingSave: DispatchWorkItem?
+
+        /// Our listener for "the app went to the background".
+        var backgroundObserver: NSObjectProtocol?
+
         // MARK: - Following scroll and zoom
 
         /// PaperKit calls this whenever the visible area may have changed:
@@ -67,15 +89,19 @@ extension PaperCanvas {
 
             if !hasPlacedStartView {
                 placeStartView(controller)
-            } else if now - lastSizeChange >= settleTime {
-                growIfNeeded(controller)  // just scrolling: grow right away
             } else {
-                // Zooming, or bouncing back from a zoom: the animation controls
-                // the view's position and would undo our shift, so wait until
-                // it stands still.
-                // (PaperKit's zoomScale stays at its limit during the bounce,
-                // so we watch the visible size instead.)
-                growWhenZoomSettles(controller)
+                saveSoon()  // remember where you are looking
+
+                if now - lastSizeChange >= settleTime {
+                    growIfNeeded(controller)  // just scrolling: grow right away
+                } else {
+                    // Zooming, or bouncing back from a zoom: the animation controls
+                    // the view's position and would undo our shift, so wait until
+                    // it stands still.
+                    // (PaperKit's zoomScale stays at its limit during the bounce,
+                    // so we watch the visible size instead.)
+                    growWhenZoomSettles(controller)
+                }
             }
             dots.follow(visibleFrame: controller.contentVisibleFrame,
                         zoom: controller.scrollConfiguration.zoomScale)
@@ -83,12 +109,18 @@ extension PaperCanvas {
 
         // MARK: - Where the board opens
 
-        /// Opens the board right of center, with more room to the left and
-        /// below, because Arabic writing moves leftward.
+        /// Opens the board where you left it. On first launch, it opens
+        /// right of center, with more room to the left and below, because
+        /// Arabic writing moves leftward.
         private func placeStartView(_ controller: PaperMarkupViewController) {
             let visible = controller.contentVisibleFrame
             guard let paper = controller.markup?.bounds.size, visible.width > 0 else { return }
             hasPlacedStartView = true
+
+            if let saved = savedView {
+                restore(saved, in: controller)
+                return
+            }
 
             let spareWidth = paper.width - visible.width
             let spareHeight = paper.height - visible.height
@@ -153,6 +185,11 @@ extension PaperCanvas {
                 controller.contentVisibleFrame = visible.offsetBy(dx: left, dy: top)
             }
             background.frame = CGRect(origin: .zero, size: markup.bounds.size)
+
+            // The paper's size is part of the board, so save it too.
+            // (We don't know if PaperKit counts our own change as an edit.)
+            boardChanged = true
+            saveSoon()
         }
 
         /// Checks for growth once nothing has moved for a moment. Every new
