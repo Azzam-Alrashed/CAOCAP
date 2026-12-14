@@ -8,13 +8,18 @@
 //  Findings: reports/AI pointer on the canvas.md.
 //
 //  What it does: a blue copy of the iPad pointer and CoCaptain (from v9)
-//  as two adornments, moved every frame on springs, with a gentle hover.
-//  The pointer parks just off the bottom-right corner of the selection.
+//  as adornments. The arrow glides like Cua's agent cursors: each trip is
+//  planned once as a gentle curve, slow at both ends, leaning into the
+//  move, with a small tap ripple on arrival and a soft float at rest.
+//  CoCaptain trails behind on a spring. The pointer parks just off the
+//  bottom-right corner of the selection. Reduce Motion: straight, no lean,
+//  no ripple, no float. Motion ideas: reports/Cua computer use agents.md.
 //
 //  Test hooks, from the launch environment (simulator only):
 //    PROBE_MODE=jump – set the spot once per selection instead of springs.
 //    PROBE_ZOOM=0.35 – zoom out slowly and back, logging the gap.
 //    PROBE_EDGE=1    – scroll to the top-left edge so the paper grows.
+//    PROBE_TOUR=1    – glide around four spots on screen, every 2 s.
 //  It also logs the board's items at launch (used to find the
 //  duplicate-note bug).
 //
@@ -42,9 +47,29 @@ final class AIPointerProbe {
     /// up-left, so from here it points straight at the corner.
     static let cornerGap: CGFloat = 12
 
-    /// Speeds, for the springs (canvas points per second).
-    var arrowVelocity: CGVector = .zero
+    /// CoCaptain's speed, for his spring (canvas points per second).
     var astronautVelocity: CGVector = .zero
+
+    /// One trip of the arrow, planned when it sets off (the Cua way): where
+    /// it started, when, how long it takes, and how far the path bows out
+    /// to the side, in SCREEN points (signed). The end is read live from
+    /// `target`, so zooming mid-trip still lands on the right spot.
+    struct Glide {
+        var start: CGPoint
+        var startTime: CFTimeInterval
+        var duration: CFTimeInterval
+        var bend: CGFloat
+    }
+    var glide: Glide?
+    /// When the arrow last landed: the float fades back in from here.
+    var landedAt: CFTimeInterval = 0
+    /// How far the arrow leans into the move, in degrees (0 = upright).
+    var lean: CGFloat = 0
+    /// The tap ripple on arrival: when it started and where (board coordinates).
+    var rippleStart: CFTimeInterval?
+    var rippleSpot: CGPoint = .zero
+    let rippleID = UUID()
+    var reduceMotion: Bool { UIAccessibility.isReduceMotionEnabled }
 
     /// CoCaptain's place, measured from the arrow's tip in SCREEN points.
     /// Kept in screen points so zooming never moves him; only the arrow's
@@ -63,7 +88,8 @@ final class AIPointerProbe {
     var lastBox: CGRect = .null
     var sampleFramesLeft = 0
 
-    lazy var arrowImage = Self.drawArrow()
+    /// Arrow pictures, one per whole degree of lean, drawn once each.
+    var arrowImages: [Int: UIImage] = [:]
     lazy var astronautImage = Self.drawAstronaut()
 
     func start(_ controller: PaperMarkupViewController) {
@@ -114,6 +140,23 @@ final class AIPointerProbe {
                     }
                 }
             }
+            // Test hook: PROBE_TOUR=1 sends the arrow around four spots on
+            // screen, one every 2 s, to watch the glide without selecting.
+            if ProcessInfo.processInfo.environment["PROBE_TOUR"] != nil {
+                for i in 0..<8 {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2 + Double(i) * 2) { [weak self] in
+                        guard let self, let controller = self.controller else { return }
+                        let v = controller.contentVisibleFrame
+                        let o = controller.markup?.bounds.origin ?? .zero
+                        let spots: [(CGFloat, CGFloat)] = [(0.25, 0.25), (0.75, 0.3), (0.7, 0.7), (0.3, 0.65)]
+                        let (fx, fy) = spots[i % 4]
+                        self.targetBox = nil
+                        self.target = CGPoint(x: v.minX + v.width * fx + o.x, y: v.minY + v.height * fy + o.y)
+                        self.planGlide()
+                        print("PROBE tour \(i) dur=\(self.glide?.duration ?? -1)")
+                    }
+                }
+            }
             let link = CADisplayLink(target: Tick(self), selector: #selector(Tick.tick))
             link.add(to: .main, forMode: .common)
             self.link = link
@@ -129,6 +172,7 @@ final class AIPointerProbe {
         // Glide to just off the bottom-right corner of the selection.
         targetBox = box
         target = parkingSpot(for: box)
+        planGlide()
         if jumpMode {
             arrow = target
             astronaut = CGPoint(x: target.x + Self.astronautGap.dx / zoom, y: target.y + Self.astronautGap.dy / zoom)
@@ -149,6 +193,8 @@ final class AIPointerProbe {
                 print("PROBE live box f=\(frameCount) \(box)")
                 lastBox = box
                 targetBox = box
+                target = parkingSpot(for: box)
+                planGlide()
             }
         }
 
@@ -169,9 +215,8 @@ final class AIPointerProbe {
         let dt = lastTick == 0 ? 1.0 / 60 : min(now - lastTick, 1.0 / 30)
         lastTick = now
 
-        // Weight: the arrow is pulled to its target by a spring, so it starts
-        // gently, overshoots a touch and settles.
-        spring(&arrow, &arrowVelocity, toward: target, stiffness: 90, damping: 14, dt: dt)
+        // The arrow: follow the planned trip, or sit on the target.
+        moveAlongGlide(now: now)
         // CoCaptain: when the arrow travels, he is left behind by the same
         // screen distance, then a softer spring pulls him back to his place
         // beside it. Zooming changes nothing here.
@@ -210,6 +255,59 @@ final class AIPointerProbe {
         }
     }
 
+    /// Plans a trip from where the arrow is now to `target`, like Cua's
+    /// cursor: longer trips take longer (0.6 to 1 second), and the path
+    /// bows gently upward instead of running straight.
+    func planGlide() {
+        guard !jumpMode else { return }
+        // Distance in SCREEN points, so timing feels the same at any zoom.
+        let dx = (target.x - arrow.x) * zoom
+        let dy = (target.y - arrow.y) * zoom
+        let distance = hypot(dx, dy)
+        guard distance > 1 else { return }
+        let duration = min(1.0, max(0.6, 0.45 + Double(distance) / 1600))
+        // Bow out by a quarter of the distance, at most 60 pt. The sign
+        // makes sideways trips arc upward, like a relaxed hand.
+        var bend = min(60, distance * 0.25)
+        if dx > 0 { bend = -bend }
+        if reduceMotion { bend = 0 }
+        glide = Glide(start: arrow, startTime: CACurrentMediaTime(), duration: duration, bend: bend)
+    }
+
+    /// Moves the arrow one frame along its trip: a curve from start to
+    /// target, slow at both ends and fast in the middle, leaning into the
+    /// move and upright again on landing. Landing starts the tap ripple.
+    func moveAlongGlide(now: CFTimeInterval) {
+        guard let g = glide else {
+            arrow = target  // resting: stay on the spot, even while zooming
+            return
+        }
+        let k = min(1, (now - g.startTime) / g.duration)
+        // "Smootherstep": eases out of the start and into the end.
+        let e = CGFloat(k * k * k * (k * (k * 6 - 15) + 10))
+        let dx = target.x - g.start.x, dy = target.y - g.start.y
+        let length = max(hypot(dx, dy), 0.001)
+        // The curve's pull point: halfway along, pushed out to the side.
+        let side = g.bend / zoom
+        let pull = CGPoint(x: (g.start.x + target.x) / 2 - dy / length * side,
+                           y: (g.start.y + target.y) / 2 + dx / length * side)
+        let w = 1 - e
+        arrow = CGPoint(x: w * w * g.start.x + 2 * w * e * pull.x + e * e * target.x,
+                        y: w * w * g.start.y + 2 * w * e * pull.y + e * e * target.y)
+        // Lean up to 15 degrees into sideways travel, most in mid-trip.
+        lean = reduceMotion ? 0 : CGFloat(sin(k * .pi)) * 15 * dx / length
+        if k >= 1 {
+            arrow = target
+            glide = nil
+            lean = 0
+            landedAt = now
+            if !reduceMotion {
+                rippleStart = now
+                rippleSpot = target
+            }
+        }
+    }
+
     /// Where the tip parks for a selected box: just off its bottom-right corner.
     func parkingSpot(for box: CGRect) -> CGPoint {
         CGPoint(x: box.maxX + Self.cornerGap / zoom, y: box.maxY + Self.cornerGap / zoom)
@@ -234,7 +332,10 @@ final class AIPointerProbe {
     /// weightless. Sizes are in screen points, divided by the zoom.
     func apply(time: CFTimeInterval = CACurrentMediaTime()) {
         let t = CGFloat(time)
-        let arrowFloat = sin(t * 2 * .pi / 2.8) * 1.5 / zoom
+        // The arrow floats only at rest: none while it travels, then
+        // fading back in over 0.6 s after it lands.
+        let floatAmount: CGFloat = (glide != nil || reduceMotion) ? 0 : min(1, CGFloat(time - landedAt) / 0.6)
+        let arrowFloat = sin(t * 2 * .pi / 2.8) * 1.5 * floatAmount / zoom
         let astroFloatY = sin(t * 2 * .pi / 3.6 + 1.3) * 3 / zoom
         let astroFloatX = cos(t * 2 * .pi / 5.1) * 1.5 / zoom
         // Our spots are in the board's own coordinates, which stay put when
@@ -242,12 +343,30 @@ final class AIPointerProbe {
         // paper's top-left corner instead, and that corner moves out when
         // the paper grows left or up. Convert, or the pointer flies off.
         let corner = controller?.markup?.bounds.origin ?? .zero
-        controller?.adornments = [
+        var adornments = [
             MarkupAdornment(id: astronautID,
                             anchor: .canvas(location: CGPoint(x: astronaut.x + astroFloatX - corner.x,
                                                               y: astronaut.y + astroFloatY - corner.y)),
                             imageConfiguration: .image(astronautImage),
                             dragRegion: .fixed),
+        ]
+        // The tap ripple: a blue ring that grows and fades in 0.45 s.
+        if let start = rippleStart {
+            let k = CGFloat(time - start) / 0.45
+            if k < 1 {
+                adornments.append(MarkupAdornment(
+                    id: rippleID,
+                    anchor: .canvas(location: CGPoint(x: rippleSpot.x - corner.x, y: rippleSpot.y - corner.y)),
+                    imageConfiguration: .image(Self.drawRipple(progress: k)),
+                    dragRegion: .fixed))
+            } else {
+                rippleStart = nil
+            }
+        }
+        let degrees = Int(lean.rounded())
+        let arrowImage = arrowImages[degrees] ?? Self.drawArrow(leaning: CGFloat(degrees))
+        arrowImages[degrees] = arrowImage
+        adornments.append(
             MarkupAdornment(id: arrowID,
                             anchor: .canvas(location: CGPoint(x: arrow.x - corner.x,
                                                               y: arrow.y + arrowFloat - corner.y)),
@@ -255,8 +374,8 @@ final class AIPointerProbe {
                             imageConfiguration: .image(arrowImage, alignmentAnchor: CGPoint(
                                 x: Self.tipInImage.x - Self.arrowSize.width / 2,
                                 y: Self.tipInImage.y - Self.arrowSize.height / 2)),
-                            dragRegion: .fixed),
-        ]
+                            dragRegion: .fixed))
+        controller?.adornments = adornments
     }
 
     func log(_ what: String) {
@@ -279,11 +398,17 @@ final class AIPointerProbe {
     /// Where the tip sits inside the picture.
     /// Heavier look: the iPad shape, 25% bigger, with a soft shadow under it.
     static let pointerScale: CGFloat = 1.25
-    static let tipInImage = CGPoint(x: 5, y: 4)
-    static let arrowSize = CGSize(width: 28, height: 34)
+    /// Room around the arrow so it can lean 15 degrees either way, turning
+    /// on its tip, without being clipped.
+    static let tipInImage = CGPoint(x: 10, y: 5)
+    static let arrowSize = CGSize(width: 36, height: 36)
 
-    static func drawArrow() -> UIImage {
+    static func drawArrow(leaning degrees: CGFloat = 0) -> UIImage {
         UIGraphicsImageRenderer(size: arrowSize).image { context in
+            // Turn the drawing around the tip (the shadow still falls straight down).
+            context.cgContext.translateBy(x: tipInImage.x, y: tipInImage.y)
+            context.cgContext.rotate(by: degrees * .pi / 180)
+            context.cgContext.translateBy(x: -tipInImage.x, y: -tipInImage.y)
             let corners = pointerCorners.map {
                 CGPoint(x: tipInImage.x + $0.x * pointerScale, y: tipInImage.y + $0.y * pointerScale)
             }
@@ -301,6 +426,18 @@ final class AIPointerProbe {
                                         color: UIColor.black.withAlphaComponent(0.3).cgColor)
             context.cgContext.setFillColor(UIColor.systemBlue.cgColor)
             context.cgContext.fillPath()
+        }
+    }
+
+    /// One frame of the tap ripple: a ring from 2 to 18 pt across,
+    /// fading out as it grows. `progress` runs 0 to 1.
+    static func drawRipple(progress k: CGFloat) -> UIImage {
+        UIGraphicsImageRenderer(size: CGSize(width: 40, height: 40)).image { context in
+            let radius = 2 + 16 * k
+            context.cgContext.setStrokeColor(UIColor.systemBlue.withAlphaComponent(1 - k).cgColor)
+            context.cgContext.setLineWidth(2)
+            context.cgContext.strokeEllipse(in: CGRect(x: 20 - radius, y: 20 - radius,
+                                                       width: radius * 2, height: radius * 2))
         }
     }
 
