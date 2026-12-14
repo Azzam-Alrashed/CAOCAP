@@ -50,6 +50,9 @@ extension PaperCanvas {
         /// The Note button in the palette (NoteTool.swift).
         let noteTool = NoteTool()
 
+        /// THROWAWAY TEST: the AI pointer probe (AIPointerProbe.swift).
+        let pointerProbe = AIPointerProbe()
+
         // MARK: Saving (the work is in PaperCanvas+Saving.swift)
 
         /// Saves and loads the board's files.

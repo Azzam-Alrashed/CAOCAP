@@ -33,6 +33,7 @@ struct PaperCanvas: UIViewControllerRepresentable {
         controller.contentView = coordinator.background
         controller.delegate = coordinator
         coordinator.startSaving(controller)
+        coordinator.pointerProbe.start(controller)  // THROWAWAY TEST
 
         // Apple's tool palette: our Note button, then Apple's pens, colors,
         // eraser, lasso and undo.
