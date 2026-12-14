@@ -71,6 +71,20 @@ The blue pointer can still *look* like a computer-use agent. Its glide becomes a
 
 Cua's cursor-animation library is open source under MIT, written in Rust with a web version. It plans moves at 120 frames a second and offers styles such as a "comet swoop" ([cua-cursor-motion](https://github.com/trycua/cua/blob/main/libs/cua-driver/rust/crates/cua-cursor-motion/README.md)). It cannot be dropped into a Swift iPad app. Its motion ideas can be studied and rebuilt natively, and the MIT licence allows borrowing with credit.
 
+## Inside the code: how Cua's agent pointers move
+
+*Added 2026-12-14 after reading the source code itself. Full notes with file links are in `research_notes/Cua computer use agents/cursor_source_code.md`.*
+
+- **The whole path is planned before the pointer moves**, as 120 positions per second. The screen shows wherever the pointer should be "now", so the motion looks the same at any frame rate.
+- **It moves along a gentle curve, slow at both ends and fast in the middle.** A move takes 0.3 to 1 second (at least 0.6 by default), with longer distances and smaller targets taking more time.
+- **The click happens the moment the tip arrives.** Any small overshoot (8 points at most) or bounce finishes during the click.
+- **The arrow tilts toward where it's heading** and is upright again when it lands.
+- **At rest it floats:** a very slight bob and tilt on a 4-second loop, plus a soft glow in its colour. The float drops to zero before a click so the tip lands exactly.
+- **Each agent gets a fixed colour from a palette of nine**, chosen by its ID. Name labels appear only when two or more pointers are on screen (or on hover), and never while one is moving.
+- **A pointer idle for 15 seconds fades out**, then comes back on its next action.
+- **Licence:** the motion maths, its web version and the code that draws the pointers are MIT, so we can copy them freely if we keep Cua's copyright note. The presence server and a Swift canvas example are under a "no competing products" licence (FSL), so we take ideas from those but not code.
+- **For CoCaptain:** fades, the float, the glow and the label rules are simple with Apple's built-in animations. Curved paths and the turning arrow need a small motion engine of our own (about 400 lines of maths ported from Cua). We would also need to connect the system's Reduce Motion setting ourselves, since Cua's code doesn't.
+
 ## Conclusion
 
 Cua's direction confirms CAOCAP's. Even a company built on screen-watching now describes it as "a tool inside more general agentic systems" rather than the main event ([Cua blog](https://github.com/trycua/cua/blob/main/blog/clawcon-multiplayer.md)). Its most polished work is the *human* layer: making several AI helpers visible, legible and polite on a shared screen. That is the layer CAOCAP is designing, and CAOCAP has an advantage Cua lacks. It owns its canvas, so it can show agents with no hacks, no private Apple APIs and no rented desktops.
