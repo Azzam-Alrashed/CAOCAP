@@ -1,0 +1,43 @@
+PROBE3 PAL window={{410, -357}, {120.5, 714}} frame={{820, 233}, {120.5, 714}} ty=0.0
+PROBE3 palette: moving  →  our bar: bottom
+PROBE3 palette: ?  →  our bar: bottom
+PROBE3 palette: moving  →  our bar: bottom
+PROBE3 PAL window={{410, -389}, {120.5, 778}} frame={{820, 201}, {120.5, 778}} ty=0.0
+PROBE3 PAL window={{679.5, 201}, {120.5, 778}} frame={{679.5, 201}, {120.5, 778}} ty=0.0
+PROBE3 palette: right  →  our bar: bottom
+PROBE3 palette: ?  →  our bar: bottom
+PROBE3 palette: right  →  our bar: bottom
+PROBE3 PAL window={{686.5, 224.5}, {113.5, 731}} frame={{686.5, 224.5}, {113.5, 731}} ty=0.0
+PROBE3 NUDGE 1 before window={{686.5, 224.5}, {113.5, 731}} frame={{686.5, 224.5}, {113.5, 731}} t=0.0 dy=-92.5
+PROBE3 PAL window={{686.5, 132}, {113.5, 731}} frame={{686.5, 132}, {113.5, 731}} ty=-92.5
+PROBE3 PAL window={{493.5, 701}, {113, 113}} frame={{493.5, 701}, {113, 113}} ty=-92.5
+PROBE3 palette: bottom  →  our bar: left
+PROBE3 PAL window={{393.5, 901}, {113, 113}} frame={{393.5, 901}, {113, 113}} ty=-92.5
+PROBE3 palette: corner  →  our bar: bottom
+PROBE3 PAL window={{353.5, 1001}, {113, 113}} frame={{353.5, 1001}, {113, 113}} ty=-92.5
+PROBE3 palette: ?  →  our bar: bottom
+PROBE3 palette: corner  →  our bar: bottom
+PROBE3 palette: bottom  →  our bar: left
+PROBE3 PAL window={{40, 1001}, {740, 113}} frame={{40, 1001}, {740, 113}} ty=-92.5
+PROBE3 PAL window={{40, 954}, {740, 113.5}} frame={{40, 954}, {740, 113.5}} ty=-92.5
+PROBE3 palette: right  →  our bar: bottom
+PROBE3 PAL window={{-370, 590}, {740, 120.5}} frame={{40, 1180}, {740, 120.5}} ty=0.0
+PROBE3 palette: moving  →  our bar: bottom
+PROBE3 palette: ?  →  our bar: bottom
+PROBE3 palette: moving  →  our bar: bottom
+PROBE3 PAL window={{-393.5, 590}, {787, 120.5}} frame={{16.5, 1180}, {787, 120.5}} ty=0.0
+PROBE3 PAL window={{16.5, 1039.5}, {787, 120.5}} frame={{16.5, 1039.5}, {787, 120.5}} ty=0.0
+PROBE3 palette: bottom  →  our bar: left
+PROBE3 palette: ?  →  our bar: left
+PROBE3 palette: bottom  →  our bar: left
+PROBE3 PAL window={{40, 1046.5}, {740, 113.5}} frame={{40, 1046.5}, {740, 113.5}} ty=0.0
+PROBE3 NUDGE 1 before window={{40, 1046.5}, {740, 113.5}} frame={{40, 1046.5}, {740, 113.5}} t=0.0 dy=-914.5
+PROBE3 PAL window={{40, 132}, {740, 113.5}} frame={{40, 132}, {740, 113.5}} ty=-914.5
+PROBE3 palette: right  →  our bar: bottom
+PROBE3 PAL window={{353.5, -271}, {113, 113}} frame={{353.5, -271}, {113, 113}} ty=-914.5
+PROBE3 palette: corner  →  our bar: bottom
+PROBE3 PAL window={{353.5, 29}, {113, 113}} frame={{353.5, 29}, {113, 113}} ty=-914.5
+PROBE3 palette: right  →  our bar: bottom
+PROBE3 PAL window={{353.5, 179}, {113, 113}} frame={{353.5, 179}, {113, 113}} ty=-914.5
+PROBE3 PAL window={{40, 179}, {740, 113}} frame={{40, 179}, {740, 113}} ty=-914.5
+PROBE3 PAL window={{40, 132}, {740, 113.5}} frame={{40, 132}, {740, 113.5}} ty=-914.5
