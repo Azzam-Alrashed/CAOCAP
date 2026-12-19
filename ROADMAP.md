@@ -16,3 +16,5 @@ First goal: build a small game just by drawing.
 - **The Mac's agents understand the drawing.** The Mac sends it to the user's own Codex / Claude Code, which read Arabic and images, then sends the reply back to the iPad. The user's subscription covers LLM costs.
 - **Apple's on-device AI only does light work.** It has no Arabic yet.
 - **The Mac app ships outside the App Store** because it does computer use.
+- **What you build runs natively.** The Mac builds your apps and games with Xcode and installs them on your iPad or iPhone, so there is nothing to host.
+- **CAOCAP never needs a backend.** To share, you publish your creation to the App Store, or build it as a website hosted on your own Firebase (or another backend).
