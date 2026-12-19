@@ -5,6 +5,14 @@
 	<!-- One window only: there is one board for now, and two windows would
 	     each save their own copy over the other's. Xcode adds the rest of
 	     the app's settings to this file when it builds. -->
+	<!-- Local network: the iPad looks for the user's Mac with Bonjour.
+	     NSBonjourServices lists the exact service types it may look for. -->
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_caocap._tcp</string>
+	</array>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>كوكب يبحث عن جهاز الماك الخاص بك على نفس الشبكة ليرسل له رسوماتك.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

@@ -2,20 +2,32 @@
 //  ContentView.swift
 //  caocap-mac
 //
-//  Created by Azzam Alrashed on 12/12/2026.
+//  The Mac window: for now it only shows whether the iPad can find this Mac.
 //
 
 import SwiftUI
 
 struct ContentView: View {
+    @State private var link = MacLink()
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
+        VStack(spacing: 12) {
+            Image(systemName: "dot.radiowaves.left.and.right")
+                .font(.largeTitle)
                 .foregroundStyle(.tint)
-            Text("Hello, world!")
+            Text(statusText)
         }
-        .padding()
+        .padding(40)
+        .environment(\.layoutDirection, .rightToLeft)
+        .task { link.start() }  // start as soon as the window appears
+    }
+
+    private var statusText: String {
+        switch link.status {
+        case .starting: "يبدأ…"
+        case .advertising: "الآيباد يستطيع رؤية هذا الماك"
+        case .failed(let message): "خطأ: \(message)"
+        }
     }
 }
 
