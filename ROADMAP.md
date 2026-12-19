@@ -6,3 +6,10 @@ First goal: build a small game just by drawing.
 2. **Play** — the AI makes the drawing playable.
 3. **Rules** — add game rules by drawing.
 4. **Share** — share the game with others.
+
+## Architecture
+
+- **100% offline, zero backend.**
+- iPad, iPhone and Mac connect over the local network.
+- Apple's on-device AI handles ~90% of the work.
+- The Mac relays heavy prompts to the user's own Codex / Claude Code and sends replies back to the iPad (~10%), so the user's subscription covers LLM costs.
