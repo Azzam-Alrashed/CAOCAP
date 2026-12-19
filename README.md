@@ -1,5 +1,7 @@
 # CAOCAP
 
-Software engineering for normal, everyday people.
+**From sketch to software.**
 
-An infinite canvas that feels great on iPad with Apple Pencil, touch, keyboard and mouse.
+Draw it, and an agent builds it. CAOCAP sends your drawing to the right computer-use agent (Codex, Claude Code, …) to build it.
+
+Software engineering for normal, everyday people. Apple-first, local AI, no backend.
