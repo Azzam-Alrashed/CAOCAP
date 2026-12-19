@@ -1,5 +1,7 @@
 # CAOCAP Roadmap
 
+**CAOCAP is an Apple-first, local-AI computer-use agent that controls other agents (Codex, Claude Code, T3, OpenCode, Hermes and similar). You draw, and CAOCAP sends the drawing to the right agent for the job.**
+
 First goal: build a small game just by drawing.
 
 1. **Draw** — draw a character and the ground; the iPad sends a snapshot to the Mac, where Codex / Claude Code makes it playable.
