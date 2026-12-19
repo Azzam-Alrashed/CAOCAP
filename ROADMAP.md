@@ -11,7 +11,8 @@ First goal: build a small game just by drawing.
 
 ## Architecture
 
-- **100% offline, zero backend.**
-- iPad, iPhone and Mac connect over the local network.
-- Apple's on-device AI handles ~90% of the work.
-- The Mac relays heavy prompts to the user's own Codex / Claude Code and sends replies back to the iPad (~10%), so the user's subscription covers LLM costs.
+- **v1 needs all three devices:** iPad (canvas), iPhone (AI chat beside the iPad), Mac (hub).
+- **No backend of our own.** iPad, iPhone and Mac connect over the local network (Bonjour + Network.framework).
+- **The Mac's agents understand the drawing.** The Mac sends it to the user's own Codex / Claude Code, which read Arabic and images, then sends the reply back to the iPad. The user's subscription covers LLM costs.
+- **Apple's on-device AI only does light work.** It has no Arabic yet.
+- **The Mac app ships outside the App Store** because it does computer use.
